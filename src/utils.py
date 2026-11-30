@@ -4,7 +4,7 @@ import random
 import numpy as np
 import torch
 
-from config import SEEDS_FILE
+from config import DEVICE, SEEDS_FILE
 
 
 def set_seed(seed: int) -> None:
@@ -26,5 +26,6 @@ def make_generators(seeds) -> list[torch.Generator]:
 
 def randn_per_sample(gens: list[torch.Generator], shape: tuple) -> torch.Tensor:
     """Tire un bruit N(0, I) de forme `shape` pour chaque image, avec son propre générateur.
-    Les niveaux de diffusion l'appellent aussi à chaque étape d'échantillonnage stochastique."""
-    return torch.stack([torch.randn(shape, generator=g) for g in gens])
+    Les niveaux de diffusion l'appellent aussi à chaque étape d'échantillonnage stochastique.
+    Tirage sur CPU (identique sur toute machine), puis envoi sur DEVICE."""
+    return torch.stack([torch.randn(shape, generator=g) for g in gens]).to(DEVICE)

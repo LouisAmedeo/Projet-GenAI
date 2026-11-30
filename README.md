@@ -15,8 +15,12 @@ avec le **même protocole** : 1 000 images avec des graines figées et un classi
 ## Installation
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt      # CPU suffit
 ```
+
+Sur portable : brancher le secteur et couper le mode économie d'énergie avant d'entraîner (le budget de 30 min et le
+coût mesuré en dépendent). Le code utilise le GPU CUDA s'il y en a un, sinon le CPU (`DEVICE=cpu` pour forcer).
 
 ## Données
 
@@ -30,7 +34,20 @@ En une commande (~2 h sur CPU, heure de fin affichée à chaque étape, journaux
 
 ```bash
 python run_all.py --list    # étapes et estimations
-python run_all.py           # tout ; reprise possible avec --from N
+python run_all.py           # tout ; reprise possible avec --from N, ou --resume (saute ce qui est déjà fait)
+```
+
+### Sur GPU (Colab T4)
+
+Ouvrir `colab.ipynb` dans Colab (GPU T4) et lancer les cellules : clone du dépôt privé (token `GH_TOKEN` dans les
+Secrets Colab) ou import d'un zip, sorties sur Google Drive (reprise après déconnexion), `python run_all.py --resume`,
+puis téléchargement de `resultats.zip` à décompresser dans le dépôt. Le bruit de chaque image est tiré sur CPU avec
+sa graine : les mêmes graines donnent les mêmes points de départ sur GPU et sur portable.
+
+Coût sur portable (« faisable sans GPU »), à partir des checkpoints entraînés sur GPU :
+
+```bash
+for L in 0 1 2 3; do DEVICE=cpu python generate.py --level $L --bench 100; done   # -> gen_time_per_100_s_cpu
 ```
 
 Étape par étape :
@@ -40,7 +57,8 @@ python make_protocol.py              # 1. fige les graines (une seule fois, avan
 python train_judge.py                # 2. classifieur juge (une seule fois)
 python train.py --level 0            # 3. entraînement (<= 30 min), coût -> results.csv
 python generate.py --level 0         # 4. 1 000 images + grille -> outputs/level0_base/
-python eval.py                       # 5. recalcule tous les chiffres -> report/*.md + results.csv
+python train.py --level 3            #    (après le niveau 0 : réutilise checkpoints/level0_base.pt)
+python eval.py                       # 5. recalcule tous les chiffres -> report/ + results.csv
 ```
 
 Variantes (**un seul changement à la fois**) :
@@ -86,9 +104,14 @@ python human_test.py score --tag level2_base reponses/*.csv
 | KID Inception | `--kid`, torchmetrics (optionnel, lent sur CPU) |
 | Coût | temps d'entraînement, temps pour 100 images |
 | Cas par cas | nombre d'images (même graine) améliorées ou dégradées d'un niveau à l'autre |
-| Erreurs | `outputs/<niveau>/errors.png` + `errors.csv` (colonne commentaire, au moins 5 par niveau) |
+| Erreurs | `outputs/<niveau>/errors.png` + `errors.csv` : remplir la colonne `commentaire` (≥ 5 par niveau) ; les commentaires sont conservés quand on relance `eval.py` et regroupés dans `report/errors.md` |
 
 La ligne **« réel »** du tableau (1 000 vraies images d'entraînement) donne la borne atteignable pour chaque métrique.
+
+Sorties de `eval.py` dans `report/` : `results_table.md` (avec IC à 95 % sur la précision), `case_by_case.md`
+(N → N+1, chaque variante → sa base, et 0 → 3 qui partagent le décodeur), `criteria.md` (critères chiffrés de la fiche),
+`errors.md`, `steps_curve.png` (DDPM vs DDIM selon le nombre de pas), `conditions.png` (Bottine, Chemise, Sac aux
+quatre niveaux, mêmes graines), `training_curves.png` (suivi d'entraînement, équilibre D/G du GAN).
 
 ## Composants écrits sans framework
 
@@ -100,8 +123,15 @@ La ligne **« réel »** du tableau (1 000 vraies images d'entraînement) donne 
 ## Reproductibilité
 
 - `protocol/seeds.json` : une graine par image, figée (voir `protocol/PROTOCOLE.md`).
-- `results.csv` : une ligne par mesure (date, run, niveau, variante, graine), jamais écrasée.
+- `results.csv` : une ligne par mesure (date, run, niveau, variante, graine, device), jamais écrasée.
+- Versionnés pour que `eval.py` recalcule tout sans ré-entraîner : `checkpoints/judge.pt` (le juge, entraîné une
+  seule fois) et `outputs/*/samples.pt` (les 1 000 images de chaque niveau, ~1 Mo).
 
 ## Usage des assistants IA
 
-À compléter : outil, pour quoi, à quel endroit (ex. structure du dépôt générée avec Claude Code le 30/11/2026).
+À compléter et reporter dans le rapport (outil, pour quoi, à quel endroit) :
+
+| Date | Outil | Usage | Fichiers |
+|---|---|---|---|
+| 30/11/2026 | (à compléter par Antoine) | structure du dépôt, niveaux 0 à 3, `run_all.py` | |
+| 30/11/2026 | (à compléter par Louis) | | |

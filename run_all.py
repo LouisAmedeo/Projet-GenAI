@@ -4,6 +4,7 @@
     python run_all.py --from 7         # reprendre à l'étape 7
     python run_all.py --skip-ddpm1000  # sans la variante DDPM 1 000 pas (la plus lente, ~18 min)
     python run_all.py --list           # afficher les étapes et les estimations
+    python run_all.py --resume         # sauter les étapes dont la sortie existe déjà (reprise sur Colab)
 
 Journal : logs/run_all.log (avancement), logs/NN_<étape>.log (sortie de chaque étape), logs/timings.csv.
 Les estimations viennent d'essais sur CPU (4 threads) ; les entraînements des niveaux 1 et 2 sont plafonnés à 30 min.
@@ -16,11 +17,12 @@ import sys
 import time
 from datetime import datetime, timedelta
 
-from config import ROOT, SEEDS_FILE
+from config import CKPT_DIR, OUT_DIR, ROOT, SEEDS_FILE
 from src.judge import JUDGE_PATH
 
 PY = sys.executable
 G2 = ["generate.py", "--level", "2", "--ckpt", "base"]
+G3 = ["generate.py", "--level", "3", "--ckpt", "base"]
 
 # (nom, commande, estimation en minutes, condition pour sauter l'étape)
 STEPS = [
@@ -39,11 +41,29 @@ STEPS = [
     ("gen_L2_w4",          G2 + ["--variant", "w4", "--opt", "w=4"],               1.5, None),
     ("train_L3_latent",    ["train.py", "--level", "3"],                           13,  None),
     ("gen_L3",             ["generate.py", "--level", "3"],                        0.2, None),
+    # Niveau 3 : même grille d'échantillonneurs que le niveau 2 (rapide dans l'espace latent)
+    ("gen_L3_ddim10",      G3 + ["--variant", "ddim10", "--opt", "steps=10"],      0.1, None),
+    ("gen_L3_ddim100",     G3 + ["--variant", "ddim100", "--opt", "steps=100"],    0.3, None),
+    ("gen_L3_ddpm50",      G3 + ["--variant", "ddpm50", "--opt", "sampler=ddpm", "--opt", "steps=50"], 0.2, None),
+    ("gen_L3_ddpm1000",    G3 + ["--variant", "ddpm1000", "--opt", "sampler=ddpm", "--opt", "steps=1000"], 1, None),
+    ("gen_L3_w0",          G3 + ["--variant", "w0", "--opt", "w=0"],               0.1, None),
+    ("gen_L3_w4",          G3 + ["--variant", "w4", "--opt", "w=4"],               0.2, None),
     ("gen_L2_ddpm1000",    G2 + ["--variant", "ddpm1000", "--opt", "sampler=ddpm", "--opt", "steps=1000"], 18, None),
     ("eval",               ["eval.py"],                                            3,   None),
 ]
 
 LOG_DIR = ROOT / "logs"
+
+
+def already_done(cmd) -> bool:
+    """--resume : un entraînement est fait si son checkpoint existe, une génération si son samples.pt existe."""
+    opt = lambda k, d: cmd[cmd.index(k) + 1] if k in cmd else d
+    if cmd[0] == "train.py":
+        return (CKPT_DIR / f"level{opt('--level', '')}_{opt('--variant', 'base')}.pt").exists()
+    if cmd[0] == "generate.py":
+        variant = opt("--variant", opt("--ckpt", "base"))
+        return (OUT_DIR / f"level{opt('--level', '')}_{variant}" / "samples.pt").exists()
+    return False
 
 
 def fmt_min(m: float) -> str:
@@ -55,6 +75,7 @@ def main():
     ap.add_argument("--from", dest="start", type=int, default=1)
     ap.add_argument("--skip-ddpm1000", action="store_true")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--resume", action="store_true", help="sauter les étapes dont la sortie existe déjà")
     args = ap.parse_args()
 
     steps = [(i, *s) for i, s in enumerate(STEPS, 1)
@@ -84,7 +105,7 @@ def main():
     tw = csv.writer(timings)
 
     for i, name, cmd, est, skip_if in steps:
-        if skip_if is not None and skip_if():
+        if (skip_if is not None and skip_if()) or (args.resume and already_done(cmd)):
             say(f"[{i}/{len(STEPS)}] {name} : déjà fait, étape sautée")
             remaining -= est
             continue

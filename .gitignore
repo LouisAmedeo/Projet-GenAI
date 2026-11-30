@@ -1,8 +1,14 @@
 # Données : seules les archives Fashion-MNIST (.gz, ~31 Mo, licence MIT) sont versionnées
 data/**/*-ubyte
 data/**/processed/
-checkpoints/
+# Checkpoints : seul le juge est versionné (il doit être identique pour toute l'équipe et ne jamais changer)
+checkpoints/*
+!checkpoints/judge.pt
+# Sorties : les images générées (samples.pt, ~1 Mo) sont versionnées pour que eval.py recalcule tout sans ré-entraîner
 outputs/**/*.pt
+!outputs/*/samples.pt
 __pycache__/
 *.pyc
 .venv/
+.DS_Store
+logs/

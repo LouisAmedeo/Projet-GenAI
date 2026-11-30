@@ -98,7 +98,7 @@ def train(model, loader, budget_s, log=print, train_dir=None, max_epochs: int = 
         n = 0
         for x, y in loader:
             real = x * 2 - 1
-            z = torch.randn(len(x), model.z_dim)
+            z = torch.randn(len(x), model.z_dim, device=x.device)
             fake = G(z, y)
 
             # Discriminateur

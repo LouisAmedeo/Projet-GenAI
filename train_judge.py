@@ -5,7 +5,7 @@ import time
 import torch
 import torch.nn.functional as F
 
-from config import CKPT_DIR
+from config import CKPT_DIR, DEVICE
 from src import results
 from src.data import get_loader, load_tensors
 from src.judge import JUDGE_PATH, Judge, judge_batched
@@ -23,7 +23,7 @@ def main():
 
     set_seed(args.seed)
     run = results.new_run_id("judge")
-    model = Judge()
+    model = Judge().to(DEVICE)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
     loader = get_loader(train=True, batch_size=128, seed=args.seed)
     t0 = time.time()
@@ -45,9 +45,9 @@ def main():
     print(f"Précision du juge sur les 10 000 vraies images de test : {acc:.4f}")
 
     CKPT_DIR.mkdir(exist_ok=True)
-    torch.save(model.state_dict(), JUDGE_PATH)
-    results.log(run, "judge", "base", "test_accuracy", acc, seed=args.seed)
-    results.log(run, "judge", "base", "train_time_s", time.time() - t0, seed=args.seed)
+    torch.save({k: v.cpu() for k, v in model.state_dict().items()}, JUDGE_PATH)
+    results.log(run, "judge", "base", "test_accuracy", acc, seed=args.seed, notes=f"device={DEVICE}")
+    results.log(run, "judge", "base", "train_time_s", time.time() - t0, seed=args.seed, notes=f"device={DEVICE}")
 
 
 if __name__ == "__main__":

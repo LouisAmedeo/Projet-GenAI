@@ -6,7 +6,7 @@ import csv
 import torch
 from torchvision.utils import save_image
 
-from config import NUM_CLASSES
+from config import DEVICE, NUM_CLASSES
 from src import metrics
 from src.judge import JUDGE_PATH, judge_batched, load_judge
 from src.utils import make_generators
@@ -26,7 +26,7 @@ class EpochMonitor:
 
     @torch.no_grad()
     def __call__(self, epoch: int, generate_fn, **train_stats) -> dict:
-        x = generate_fn(self.labels, make_generators(self.seeds)).clamp(0, 1)
+        x = generate_fn(self.labels.to(DEVICE), make_generators(self.seeds)).clamp(0, 1).cpu()
         if self.dir is not None:
             save_image(x[self.grid_idx], self.dir / f"epoch_{epoch:03d}.png", nrow=self.grid_cols, padding=1, pad_value=1.0)
         row = {"epoch": epoch, **train_stats}

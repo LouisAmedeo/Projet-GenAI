@@ -53,8 +53,8 @@ def sample(eps_fn, shape, gens, alpha_bar, steps: int = 50, eta: float = 0.0, cl
     ts = timestep_sequence(T, steps)
     for i, t in enumerate(ts):
         ab_t = alpha_bar[t]
-        ab_prev = alpha_bar[ts[i + 1]] if i + 1 < len(ts) else torch.tensor(1.0)
-        eps = eps_fn(x, torch.full((len(x),), t, dtype=torch.long))
+        ab_prev = alpha_bar[ts[i + 1]] if i + 1 < len(ts) else torch.ones((), device=x.device)
+        eps = eps_fn(x, torch.full((len(x),), t, dtype=torch.long, device=x.device))
         x0 = (x - (1 - ab_t).sqrt() * eps) / ab_t.sqrt()
         if clip_x0 is not None:
             x0 = x0.clamp(-clip_x0, clip_x0)
