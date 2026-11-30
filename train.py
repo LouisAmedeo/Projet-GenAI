@@ -23,7 +23,7 @@ def main():
     ap.add_argument("--variant", default="base")
     ap.add_argument("--budget-min", type=float, default=TRAIN_BUDGET_MIN)
     ap.add_argument("--max-per-class", type=int, default=None, help="réduire les données si trop lent")
-    ap.add_argument("--batch-size", type=int, default=128)
+    ap.add_argument("--batch-size", type=int, default=None, help="défaut : BATCH_SIZE du niveau, sinon 128")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--hp", action="append", help="hyperparamètre key=value passé à train() (répétable)")
     args = ap.parse_args()
@@ -33,8 +33,10 @@ def main():
     mod = get_level(args.level)
     run = results.new_run_id(f"train-L{args.level}")
     model = mod.build()
-    loader = get_loader(train=True, batch_size=args.batch_size, max_per_class=args.max_per_class, seed=args.seed)
-    print(f"Niveau {args.level} / {args.variant} : {len(loader.dataset)} images, budget {args.budget_min} min, hp={hp}")
+    bs = args.batch_size or getattr(mod, "BATCH_SIZE", 128)
+    loader = get_loader(train=True, batch_size=bs, max_per_class=args.max_per_class, seed=args.seed)
+    print(f"Niveau {args.level} / {args.variant} : {len(loader.dataset)} images, batch {bs}, "
+          f"budget {args.budget_min} min, hp={hp}")
 
     train_dir = OUT_DIR / f"level{args.level}_{args.variant}" / "train"   # courbes et grilles par epoch
     train_dir.mkdir(parents=True, exist_ok=True)
@@ -44,7 +46,7 @@ def main():
 
     CKPT_DIR.mkdir(exist_ok=True)
     torch.save(model.state_dict(), CKPT_DIR / f"level{args.level}_{args.variant}.pt")
-    notes = f"n_train={len(loader.dataset)}" + (f" hp={hp}" if hp else "")
+    notes = f"n_train={len(loader.dataset)} batch={bs}" + (f" hp={hp}" if hp else "")
     results.log(run, args.level, args.variant, "train_time_s", dt, seed=args.seed, notes=notes)
     for k, v in (stats or {}).items():
         results.log(run, args.level, args.variant, f"train_{k}", v, seed=args.seed, notes=notes)

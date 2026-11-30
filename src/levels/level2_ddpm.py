@@ -28,6 +28,7 @@ from src.monitor import EpochMonitor
 
 T = 1000
 NULL_CLASS = NUM_CLASSES
+BATCH_SIZE = 64   # sur CPU : ~0,17 s/pas -> ~9 000 pas en 25 min (contre ~4 000 avec un batch de 128)
 
 
 def timestep_embedding(t, dim: int):
@@ -53,26 +54,29 @@ class ResBlock(nn.Module):
 
 
 class UNet(nn.Module):
-    def __init__(self, ch: int = 32, emb: int = 128, n_classes: int = NUM_CLASSES):
+    """chs = (canaux à 28x28, à 14x14, à 7x7). Les blocs à 28x28 coûtent le plus cher sur CPU."""
+
+    def __init__(self, chs=(16, 32, 64), emb: int = 128, n_classes: int = NUM_CLASSES):
         super().__init__()
-        self.t_mlp = nn.Sequential(nn.Linear(ch * 2, emb), nn.SiLU(), nn.Linear(emb, emb))
+        c1, c2, c3 = chs
+        self.t_dim = 64
+        self.t_mlp = nn.Sequential(nn.Linear(self.t_dim, emb), nn.SiLU(), nn.Linear(emb, emb))
         self.c_emb = nn.Embedding(n_classes + 1, emb)              # +1 : classe nulle pour la CFG
-        self.ch = ch
-        self.inp = nn.Conv2d(1, ch, 3, padding=1)
-        self.rb1 = ResBlock(ch, ch, emb)                            # 28x28
-        self.down1 = nn.Conv2d(ch, ch, 3, stride=2, padding=1)      # 14x14
-        self.rb2 = ResBlock(ch, 2 * ch, emb)
-        self.down2 = nn.Conv2d(2 * ch, 2 * ch, 3, stride=2, padding=1)   # 7x7
-        self.mid1 = ResBlock(2 * ch, 2 * ch, emb)
-        self.mid2 = ResBlock(2 * ch, 2 * ch, emb)
-        self.up2 = nn.Conv2d(2 * ch, 2 * ch, 3, padding=1)
-        self.rb_up2 = ResBlock(4 * ch, 2 * ch, emb)                 # 14x14
-        self.up1 = nn.Conv2d(2 * ch, 2 * ch, 3, padding=1)
-        self.rb_up1 = ResBlock(3 * ch, ch, emb)                     # 28x28
-        self.out = nn.Sequential(nn.GroupNorm(8, ch), nn.SiLU(), nn.Conv2d(ch, 1, 3, padding=1))
+        self.inp = nn.Conv2d(1, c1, 3, padding=1)
+        self.rb1 = ResBlock(c1, c1, emb)                            # 28x28
+        self.down1 = nn.Conv2d(c1, c1, 3, stride=2, padding=1)      # 14x14
+        self.rb2 = ResBlock(c1, c2, emb)
+        self.down2 = nn.Conv2d(c2, c2, 3, stride=2, padding=1)      # 7x7
+        self.mid1 = ResBlock(c2, c3, emb)
+        self.mid2 = ResBlock(c3, c3, emb)
+        self.up2 = nn.Conv2d(c3, c2, 3, padding=1)
+        self.rb_up2 = ResBlock(2 * c2, c2, emb)                     # 14x14
+        self.up1 = nn.Conv2d(c2, c1, 3, padding=1)
+        self.rb_up1 = ResBlock(2 * c1, c1, emb)                     # 28x28
+        self.out = nn.Sequential(nn.GroupNorm(8, c1), nn.SiLU(), nn.Conv2d(c1, 1, 3, padding=1))
 
     def forward(self, x, t, y):
-        e = self.t_mlp(timestep_embedding(t, self.ch * 2)) + self.c_emb(y)
+        e = self.t_mlp(timestep_embedding(t, self.t_dim)) + self.c_emb(y)
         h1 = self.rb1(self.inp(x), e)
         h2 = self.rb2(self.down1(h1), e)
         m = self.mid2(self.mid1(self.down2(h2), e), e)
@@ -109,7 +113,7 @@ def build():
     return CondDDPM()
 
 
-def train(model, loader, budget_s, log=print, train_dir=None, max_epochs: int = 100, lr: float = 5e-4,
+def train(model, loader, budget_s, log=print, train_dir=None, max_epochs: int = 100, lr: float = 1e-3,
           p_uncond: float = 0.1, ema_decay: float = 0.999, schedule: str = "linear", **_):
     model.alpha_bar.copy_(diffusion.make_schedule(T, schedule))
     opt = torch.optim.AdamW(model.net.parameters(), lr=lr)

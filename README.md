@@ -9,8 +9,8 @@ avec le **même protocole** : 1 000 images avec des graines figées et un classi
 |---|---|---|---|
 | 0 | VAE conditionnel (référence) | `src/levels/level0_vae.py` | ✅ |
 | 1 | GAN conditionnel (discriminateur à projection, spectral norm) | `src/levels/level1_gan.py` | ✅ |
-| 2 | DDPM conditionnel + CFG, DDPM vs DDIM | `src/levels/level2_ddpm.py` | en cours (réglage vitesse CPU) |
-| 3 | Diffusion latente sur le VAE du niveau 0 | `src/levels/level3_latent_diffusion.py` | à faire |
+| 2 | DDPM conditionnel + CFG (petit U-Net, EMA), DDPM vs DDIM | `src/levels/level2_ddpm.py` + `src/diffusion.py` | ✅ |
+| 3 | Diffusion latente sur le VAE du niveau 0 (MLP de débruitage, même DDIM) | `src/levels/level3_latent_diffusion.py` | ✅ |
 
 ## Installation
 
@@ -26,6 +26,15 @@ téléchargement n'est nécessaire.
 
 ## Tout relancer
 
+En une commande (~2 h sur CPU, heure de fin affichée à chaque étape, journaux dans `logs/`) :
+
+```bash
+python run_all.py --list    # étapes et estimations
+python run_all.py           # tout ; reprise possible avec --from N
+```
+
+Étape par étape :
+
 ```bash
 python make_protocol.py              # 1. fige les graines (une seule fois, avant le niveau 1)
 python train_judge.py                # 2. classifieur juge (une seule fois)
@@ -39,7 +48,19 @@ Variantes (**un seul changement à la fois**) :
 ```bash
 python train.py --level 0 --variant beta05 --hp beta=0.5
 python train.py --level 1 --variant hinge  --hp loss=hinge
-python generate.py --level 2 --ckpt base --variant ddim50 --opt sampler=ddim --opt steps=50
+```
+
+Niveau 2 : la variante `base` = DDIM 50 pas, guidance w=2. Les autres variantes réutilisent le même checkpoint
+et ne changent qu'un seul paramètre d'échantillonnage :
+
+```bash
+python generate.py --level 2                                                        # base : DDIM 50, w=2
+python generate.py --level 2 --variant ddpm1000 --opt sampler=ddpm --opt steps=1000 # DDPM d'origine (lent)
+python generate.py --level 2 --variant ddpm50   --opt sampler=ddpm --opt steps=50
+python generate.py --level 2 --variant ddim10   --opt steps=10
+python generate.py --level 2 --variant ddim100  --opt steps=100
+python generate.py --level 2 --variant w0       --opt w=0                           # sans guidance
+python generate.py --level 2 --variant w4       --opt w=4
 ```
 
 Suivi de l'entraînement (instabilité, effondrement de mode) : `outputs/level<N>_<variante>/train/`
@@ -74,7 +95,7 @@ La ligne **« réel »** du tableau (1 000 vraies images d'entraînement) donne 
 - perte du VAE (BCE stable + KL), dans `src/levels/level0_vae.py` ;
 - pertes du GAN (BCE non saturante, hinge), dans `src/levels/level1_gan.py` ;
 - FID, dans `src/metrics.py` ;
-- (à venir) planning de bruit et échantillonneur DDIM, dans `src/levels/level2_ddpm.py`.
+- planning de bruit (linéaire, cosinus) et échantillonneur DDIM généralisé (eta=0 : DDIM, eta=1 : DDPM), dans `src/diffusion.py`.
 
 ## Reproductibilité
 
