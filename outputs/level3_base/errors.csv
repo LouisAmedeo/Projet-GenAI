@@ -1,21 +1,21 @@
 idx,seed,classe_demandee,classe_predite,confiance,commentaire
-86,1546713089,T-shirt,Sac,0.999,
-565,1799795909,Sandale,Bottine,0.999,
-651,196710625,Chemise,T-shirt,0.997,
+86,1546713089,T-shirt,Sac,0.999,"Forme rectangulaire sans manches générée pour T-shirt (juge sûr à 99,9 % que c'est un sac) : le débruiteur a produit un latent atypique, que le décodeur traduit en sac malgré la condition T-shirt."
+565,1799795909,Sandale,Bottine,0.999,"Sandale remplie et montante : même défaut qu'au niveau 0, puisque c'est le même décodeur (Sandale → Bottine : 7 erreurs)."
+651,196710625,Chemise,T-shirt,0.997,"Chemise floue à manches courtes, très « prototype » : la diffusion latente se concentre sur le haut à manches courtes le plus fréquent (Chemise → T-shirt : 23 erreurs, contre 10 au niveau 0)."
 270,2061562429,Pull,T-shirt,0.997,
 656,658457932,Chemise,T-shirt,0.994,
-592,615143856,Sandale,Bottine,0.994,
+592,615143856,Sandale,Bottine,0.994,Tige haute avec talon pour la condition Sandale : le décodeur du VAE ne sait pas rendre les lanières ajourées.
 644,104163966,Chemise,T-shirt,0.986,
 670,679632468,Chemise,T-shirt,0.973,
-68,1849730517,T-shirt,Pull,0.971,
+68,1849730517,T-shirt,Pull,0.971,T-shirt avec des manches longues : classé Pull. Le latent choisi par la diffusion correspond à un autre style de haut.
 690,1676886414,Chemise,T-shirt,0.969,
 673,848122610,Chemise,T-shirt,0.948,
 591,581282651,Sandale,Bottine,0.945,
 509,8899724,Sandale,Bottine,0.942,
 683,1890142283,Chemise,T-shirt,0.938,
-543,1222669951,Sandale,Basket,0.934,
+543,1222669951,Sandale,Basket,0.934,Sandale basse et pleine : classée Basket. Même limite du décodeur que #565.
 695,70674104,Chemise,T-shirt,0.931,
-605,274584447,Chemise,Pull,0.925,
+605,274584447,Chemise,Pull,0.925,"Chemise à manches longues sans col visible : classée Pull, comme au niveau 0 (#666). Le flou du décodeur reste le facteur limitant du niveau 3."
 698,1291457765,Chemise,T-shirt,0.925,
 570,1638355941,Sandale,Bottine,0.925,
 696,1517378789,Chemise,T-shirt,0.921,

@@ -85,12 +85,17 @@ Suivi de l'entraînement (instabilité, effondrement de mode) : `outputs/level<N
 contient une grille par epoch et `history.csv` (pertes, D(x), D(G(z)), précision du juge, entropie, diversité),
 calculés avec des graines hors protocole.
 
-Test humain à l'aveugle (≥ 10 personnes) :
+Test humain à l'aveugle (≥ 10 personnes), les 4 niveaux dans un seul test de 48 images (6 par niveau + 24 réelles) :
 
 ```bash
-python human_test.py make  --tag level2_base --n 20
-python human_test.py score --tag level2_base reponses/*.csv
+python human_test.py make-mix                 # -> outputs/human_test/mix/quiz.html + planche.png (+ key.csv, à ne pas montrer)
+python human_test.py score-mix codes.txt      # une ligne par participant : le code affiché en fin de quiz
 ```
+
+`quiz.html` s'ouvre dans un navigateur : une image à la fois, « Réelle » / « Générée ». Plusieurs personnes peuvent
+passer à la suite sur le même ordinateur (« Toutes les réponses » donne les codes à copier dans `codes.txt`).
+Taux de détection d'un niveau = ½ (part de ses images repérées comme générées + part des vraies images reconnues) :
+50 % = indiscernable.
 
 ## Métriques (`eval.py`)
 

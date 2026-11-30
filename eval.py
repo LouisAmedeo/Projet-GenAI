@@ -51,6 +51,8 @@ def evaluate(judge, x, y, f_ref, x_ref_kid, use_kid):
         "pred_entropy": metrics.pred_entropy(pred),
         "diversity": metrics.intra_class_diversity(feats, y),
         "fid_judge": metrics.frechet_distance(f_ref, feats),
+        "mean_intensity": (x * 255).mean().item(),                 # luminosité moyenne (0-255)
+        "saturated_frac": (x * 255 >= 250).float().mean().item(),  # part de pixels saturés (blanc)
     }
     for c, a in enumerate(metrics.per_class_accuracy(pred, y)):
         m[f"acc_class{c}"] = a
@@ -299,6 +301,11 @@ def main():
     lines.append("|" + "---|" * (len(CLASSES) + 2))
     for level, variant, m, *_ in rows:
         lines.append(f"| {level} | {variant} | " + " | ".join(fmt(m[f'acc_class{c}'], 2) for c in range(len(CLASSES))) + " |")
+    lines.append("\nLuminosité (effet de la guidance : comparer à la ligne « réel ») :\n")
+    lines.append("| Niveau | Variante | Luminosité moyenne (0-255) | Pixels saturés (≥ 250) |")
+    lines.append("|---|---|---|---|")
+    for level, variant, m, *_ in rows:
+        lines.append(f"| {level} | {variant} | {m['mean_intensity']:.1f} | {m['saturated_frac']:.1%} |")
     (REPORT_DIR / "results_table.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     (REPORT_DIR / "case_by_case.md").write_text("\n".join(case_by_case(correct, run)) + "\n", encoding="utf-8")

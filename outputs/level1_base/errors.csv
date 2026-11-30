@@ -1,21 +1,21 @@
 idx,seed,classe_demandee,classe_predite,confiance,commentaire
-622,545380359,Chemise,T-shirt,1.000,
-289,1591531113,Pull,Manteau,0.988,
+622,545380359,Chemise,T-shirt,1.000,Image nette d'un T-shirt (juge sûr à 100 %) pour la condition Chemise : le GAN produit une forme réaliste mais d'une autre classe. Chemise est déjà ambiguë dans le réel (74 % de précision du juge).
+289,1591531113,Pull,Manteau,0.988,"Pull avec un motif vertical au centre, qui ressemble à une fermeture éclair : classé Manteau."
 664,735082520,Chemise,T-shirt,0.988,
 210,1047022734,Pull,Manteau,0.984,
-998,163971055,Bottine,Basket,0.947,
+998,163971055,Bottine,Basket,0.947,Chaussure basse à lacets générée pour la condition Bottine : le générateur ignore la condition pour cette graine.
 658,1991689154,Chemise,T-shirt,0.933,
-445,253080094,Manteau,Pull,0.929,
-656,658457932,Chemise,Manteau,0.920,
+445,253080094,Manteau,Pull,0.929,"Manteau à texture marbrée incohérente, sans structure de fermeture : classé Pull."
+656,658457932,Chemise,Manteau,0.920,"Chemise à manches longues proche d'un manteau ouvert : confusion Chemise / Manteau (12 erreurs), autre facette de l'ambiguïté de la classe Chemise."
 671,1108278516,Chemise,T-shirt,0.917,
-680,171429352,Chemise,T-shirt,0.892,
+680,171429352,Chemise,T-shirt,0.892,Texture en damier très contrastée sur un T-shirt : artefacts haute fréquence typiques du GAN (motifs absents du réel).
 668,80836127,Chemise,Pull,0.866,
 335,865077975,Robe,Manteau,0.860,
 709,595056010,Basket,Bottine,0.859,
 344,1135414349,Robe,T-shirt,0.858,
 488,1543596184,Manteau,Pull,0.848,
 99,80611163,T-shirt,Chemise,0.847,
-679,64829236,Chemise,T-shirt,0.845,
+679,64829236,Chemise,T-shirt,0.845,Taches claires et sombres incohérentes sur un haut à manches courtes : même type d'artefact que #680.
 75,139713491,T-shirt,Robe,0.835,
 98,1748572996,T-shirt,Chemise,0.832,
 448,1841039548,Manteau,Robe,0.829,

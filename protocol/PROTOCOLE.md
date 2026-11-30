@@ -25,9 +25,11 @@ temps d'entraînement, temps pour 100 images.
 - Un seul changement entre deux niveaux, ou entre deux variantes d'un niveau.
 - Comparaison image par image : améliorées / dégradées entre niveaux successifs (`report/case_by_case.md`).
 - Au moins 5 erreurs commentées par niveau (`outputs/<niveau>/errors.csv`).
-- Entraînement ≤ 30 min sur CPU.
+- Entraînement ≤ 30 min par niveau (GPU T4 Colab, voir journal) ; temps de génération aussi mesurés sur CPU.
 
 ## Journal des modifications
 | Date | Modification | Justification |
 |---|---|---|
 | 30/11/2026 | `seeds.json` créé (`make_protocol.py`, graine globale 2026), avant tout entraînement | gel du protocole |
+| 30/11/2026 | Entraînements sur GPU T4 (Colab) au lieu du CPU du portable ; budget de 30 min inchangé, mêmes graines, même juge | CPU trop lent pour le niveau 2 (~3 epochs en 30 min mesurés sur Mac M2) ; le bruit reste tiré sur CPU avec la graine de chaque image, donc les points de départ sont identiques |
+| 30/11/2026 | Test humain : un seul test mélangé de 48 images (6 par niveau + 24 réelles) au lieu de 20 images par niveau | 10 participants × 4 tests de 20 images serait trop long ; le taux par niveau est la précision équilibrée sur ses images et les vraies |
