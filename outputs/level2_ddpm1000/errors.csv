@@ -1,0 +1,3 @@
+idx,seed,classe_demandee,classe_predite,confiance,commentaire
+609,319930205,Chemise,T-shirt,0.928,
+633,924936062,Chemise,T-shirt,0.756,

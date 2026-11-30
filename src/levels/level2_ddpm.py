@@ -33,7 +33,7 @@ BATCH_SIZE = 64   # sur CPU : ~0,17 s/pas -> ~9 000 pas en 25 min (contre ~4 000
 
 def timestep_embedding(t, dim: int):
     half = dim // 2
-    freqs = torch.exp(-math.log(10000) * torch.arange(half, dtype=torch.float32) / half)
+    freqs = torch.exp(-math.log(10000) * torch.arange(half, dtype=torch.float32, device=t.device) / half)
     args = t.float()[:, None] * freqs[None]
     return torch.cat([args.sin(), args.cos()], 1)
 
@@ -115,7 +115,7 @@ def build():
 
 def train(model, loader, budget_s, log=print, train_dir=None, max_epochs: int = 100, lr: float = 1e-3,
           p_uncond: float = 0.1, ema_decay: float = 0.999, schedule: str = "linear", **_):
-    model.alpha_bar.copy_(diffusion.make_schedule(T, schedule))
+    model.alpha_bar.copy_(diffusion.make_schedule(T, schedule).to(model.alpha_bar.device))
     opt = torch.optim.AdamW(model.net.parameters(), lr=lr)
     monitor = EpochMonitor(train_dir, per_class=20)
     t0, ep, stopped, step, row = time.time(), 0, False, 0, {}
@@ -124,10 +124,10 @@ def train(model, loader, budget_s, log=print, train_dir=None, max_epochs: int = 
         tot, n = 0.0, 0
         for x, y in loader:
             x0 = x * 2 - 1
-            t = torch.randint(0, T, (len(x),))
+            t = torch.randint(0, T, (len(x),), device=x.device)
             noise = torch.randn_like(x0)
             xt = diffusion.q_sample(x0, t, noise, model.alpha_bar)
-            y = torch.where(torch.rand(len(y)) < p_uncond, torch.full_like(y, NULL_CLASS), y)
+            y = torch.where(torch.rand(len(y), device=y.device) < p_uncond, torch.full_like(y, NULL_CLASS), y)
             loss = ((model.net(xt, t, y) - noise) ** 2).mean()
             opt.zero_grad()
             loss.backward()

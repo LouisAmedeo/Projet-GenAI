@@ -9,7 +9,7 @@ import time
 
 import torch
 
-from config import CKPT_DIR, OUT_DIR, TRAIN_BUDGET_MIN
+from config import CKPT_DIR, DEVICE, OUT_DIR, TRAIN_BUDGET_MIN
 from generate import parse_opts
 from src import results
 from src.data import get_loader
@@ -29,13 +29,16 @@ def main():
     args = ap.parse_args()
     hp = parse_opts(args.hp)
 
+    # Sur CPU ARM (Mac M1/M2), le backward des convolutions est ~1,5x plus rapide sans NNPACK (mesuré le 30/11/2026).
+    # Cela ne change que la vitesse, pas les calculs (écarts de l'ordre de 1e-7). Sans effet sur GPU.
+    torch.backends.nnpack.set_flags(False)
     set_seed(args.seed)
     mod = get_level(args.level)
     run = results.new_run_id(f"train-L{args.level}")
-    model = mod.build()
+    model = mod.build().to(DEVICE)
     bs = args.batch_size or getattr(mod, "BATCH_SIZE", 128)
     loader = get_loader(train=True, batch_size=bs, max_per_class=args.max_per_class, seed=args.seed)
-    print(f"Niveau {args.level} / {args.variant} : {len(loader.dataset)} images, batch {bs}, "
+    print(f"Niveau {args.level} / {args.variant} sur {DEVICE} : {len(loader.dataset)} images, batch {bs}, "
           f"budget {args.budget_min} min, hp={hp}")
 
     train_dir = OUT_DIR / f"level{args.level}_{args.variant}" / "train"   # courbes et grilles par epoch
@@ -46,7 +49,7 @@ def main():
 
     CKPT_DIR.mkdir(exist_ok=True)
     torch.save(model.state_dict(), CKPT_DIR / f"level{args.level}_{args.variant}.pt")
-    notes = f"n_train={len(loader.dataset)} batch={bs}" + (f" hp={hp}" if hp else "")
+    notes = f"device={DEVICE} n_train={len(loader.dataset)} batch={bs}" + (f" hp={hp}" if hp else "")
     results.log(run, args.level, args.variant, "train_time_s", dt, seed=args.seed, notes=notes)
     for k, v in (stats or {}).items():
         results.log(run, args.level, args.variant, f"train_{k}", v, seed=args.seed, notes=notes)

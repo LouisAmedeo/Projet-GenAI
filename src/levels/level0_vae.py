@@ -10,6 +10,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from config import NUM_CLASSES
+from src.monitor import EpochMonitor
 from src.utils import randn_per_sample
 
 LATENT_DIM = 16
@@ -69,8 +70,10 @@ def build():
     return CVAE()
 
 
-def train(model, loader, budget_s, log=print, max_epochs: int = 30, lr: float = 1e-3, beta: float = 1.0, **_):
+def train(model, loader, budget_s, log=print, train_dir=None, max_epochs: int = 30, lr: float = 1e-3,
+          beta: float = 1.0, **_):
     opt = torch.optim.Adam(model.parameters(), lr=lr)
+    monitor = EpochMonitor(train_dir)          # grille + précision du juge par epoch (graines hors protocole)
     t0, ep, stopped = time.time(), 0, False
     stats = {}
     while ep < max_epochs and not stopped:
@@ -90,8 +93,11 @@ def train(model, loader, budget_s, log=print, max_epochs: int = 30, lr: float = 
                 break
         ep += 1
         loss, rec, kl = (sums / n).tolist()
-        stats = {"epochs": ep, "loss": loss, "recon": rec, "kl": kl}
-        log(f"epoch {ep}  -ELBO={loss:.2f}  recon={rec:.2f}  KL={kl:.2f}  ({time.time() - t0:.0f}s)")
+        row = monitor(ep, lambda lab, gens: generate(model, lab, gens),
+                      loss=loss, recon=rec, kl=kl, time_s=time.time() - t0)
+        stats = {"epochs": ep, **{k: v for k, v in row.items() if k not in ("epoch", "time_s")}}
+        judge_txt = f"  juge={row['judge_acc']:.3f}" if "judge_acc" in row else ""
+        log(f"epoch {ep}  -ELBO={loss:.2f}  recon={rec:.2f}  KL={kl:.2f}{judge_txt}  ({time.time() - t0:.0f}s)")
     if stopped:
         log(f"Budget de temps atteint ({budget_s:.0f}s) : arrêt en cours d'epoch {ep}.")
     return stats

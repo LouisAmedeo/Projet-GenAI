@@ -35,7 +35,7 @@ def pred_entropy(pred) -> float:
     p = torch.bincount(pred, minlength=NUM_CLASSES).float()
     p = p / p.sum()
     nz = p[p > 0]
-    return float(-(nz * nz.log()).sum() / np.log(NUM_CLASSES))
+    return max(0.0, float(-(nz * nz.log()).sum() / np.log(NUM_CLASSES)))     # évite « -0.000 » (une seule classe)
 
 
 def intra_class_diversity(feats, labels) -> float:

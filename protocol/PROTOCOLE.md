@@ -30,4 +30,4 @@ temps d'entraînement, temps pour 100 images.
 ## Journal des modifications
 | Date | Modification | Justification |
 |---|---|---|
-| | | |
+| 30/11/2026 | `seeds.json` créé (`make_protocol.py`, graine globale 2026), avant tout entraînement | gel du protocole |

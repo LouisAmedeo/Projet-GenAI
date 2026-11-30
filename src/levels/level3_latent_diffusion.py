@@ -83,7 +83,7 @@ def train(model, loader, budget_s, log=print, train_dir=None, max_epochs: int = 
     path = CKPT_DIR / f"level0_{vae_ckpt}.pt"
     if not path.exists():
         raise SystemExit(f"{path} absent : entraînez d'abord le niveau 0.")
-    model.vae.load_state_dict(torch.load(path, map_location="cpu"))
+    model.vae.load_state_dict(torch.load(path, map_location=model.z_mean.device))
     model.vae.eval()
     z, y = encode_dataset(model.vae, loader)
     model.z_mean.copy_(z.mean(0))
@@ -97,15 +97,15 @@ def train(model, loader, budget_s, log=print, train_dir=None, max_epochs: int = 
     ep, step, stopped, row = 0, 0, False, {}
     while ep < max_epochs and not stopped:
         model.net.train()
-        perm = torch.randperm(len(z), generator=g)
+        perm = torch.randperm(len(z), generator=g).to(z.device)
         tot = 0.0
         for i in range(0, len(z), BATCH_SIZE):
             idx = perm[i:i + BATCH_SIZE]
             z0, yb = z[idx], y[idx]
-            t = torch.randint(0, T, (len(z0),))
+            t = torch.randint(0, T, (len(z0),), device=z0.device)
             noise = torch.randn_like(z0)
             zt = diffusion.q_sample(z0, t, noise, model.alpha_bar)
-            yb = torch.where(torch.rand(len(yb)) < p_uncond, torch.full_like(yb, NULL_CLASS), yb)
+            yb = torch.where(torch.rand(len(yb), device=yb.device) < p_uncond, torch.full_like(yb, NULL_CLASS), yb)
             loss = ((model.net(zt, t, yb) - noise) ** 2).mean()
             opt.zero_grad()
             loss.backward()

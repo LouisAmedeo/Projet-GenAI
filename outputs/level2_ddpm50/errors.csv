@@ -1,0 +1,6 @@
+idx,seed,classe_demandee,classe_predite,confiance,commentaire
+601,1145373985,Chemise,T-shirt,0.900,
+663,1000324477,Chemise,T-shirt,0.840,
+623,1497548646,Chemise,T-shirt,0.608,
+612,312821219,Chemise,Pull,0.562,
+222,407091937,Pull,Manteau,0.525,
