@@ -1,20 +1,20 @@
 idx,seed,classe_demandee,classe_predite,confiance,commentaire
-450,1616479125,Manteau,Pull,0.994,
-417,2068558337,Manteau,Pull,0.994,
+450,1616479125,Manteau,Pull,0.994,"Silhouette floue à manches longues, sans fermeture ni col visibles : le flou du VAE efface les détails qui séparent un manteau d'un pull (38 erreurs Manteau → Pull, la paire la plus fréquente)."
+417,2068558337,Manteau,Pull,0.994,"Même cas que #450 : le décodeur produit le « haut à manches longues moyen », à mi-chemin entre manteau et pull."
 474,303996162,Manteau,Pull,0.991,
-593,204462561,Sandale,Bottine,0.991,
+593,204462561,Sandale,Bottine,0.991,"La sandale est remplie : les jours et lanières disparaissent, l'image devient une chaussure montante fermée. Le VAE moyenne les détails fins."
 428,871152714,Manteau,Pull,0.983,
-18,780495297,T-shirt,Robe,0.973,
+18,780495297,T-shirt,Robe,0.973,"Silhouette étroite et allongée, texture granuleuse : la graine tombe entre les régions T-shirt et Robe de l'espace latent."
 460,1795822239,Manteau,Pull,0.968,
 51,293973265,T-shirt,Robe,0.963,
-666,995208141,Chemise,Pull,0.961,
+666,995208141,Chemise,Pull,0.961,"Chemise sans col ni boutonnage lisibles : il ne reste qu'un haut à manches longues, classé Pull (33 erreurs Chemise → Pull)."
 435,769295368,Manteau,Pull,0.960,
 467,1055452004,Manteau,Pull,0.959,
 402,56731204,Manteau,Pull,0.949,
 270,2061562429,Pull,T-shirt,0.949,
 491,1291505570,Manteau,Pull,0.946,
-562,168264991,Sandale,Basket,0.936,
-320,430635564,Robe,T-shirt,0.929,
+562,168264991,Sandale,Basket,0.936,"Sandale basse et pleine, lanières effacées : classée Basket. Même défaut de flou que #593."
+320,430635564,Robe,T-shirt,0.929,Robe courte et large avec des manches : forme de T-shirt. Le conditionnement de classe n'arrive pas à imposer la longueur de la robe.
 424,726677419,Manteau,Pull,0.928,
 437,1892332229,Manteau,Pull,0.926,
 39,402721149,T-shirt,Robe,0.919,

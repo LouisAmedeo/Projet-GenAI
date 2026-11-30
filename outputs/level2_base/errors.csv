@@ -1,14 +1,14 @@
 idx,seed,classe_demandee,classe_predite,confiance,commentaire
-672,817536694,Chemise,Manteau,0.857,
-290,275617401,Pull,Manteau,0.818,
-656,658457932,Chemise,T-shirt,0.764,
-484,1191358253,Manteau,Pull,0.715,
+672,817536694,Chemise,Manteau,0.857,Chemise longue à manches longues avec rayures verticales : forme de manteau. Ambiguïté réelle de la classe Chemise ; le juge hésite (85 %).
+290,275617401,Pull,Manteau,0.818,Pull avec une ouverture centrale suggérée : classé Manteau (82 %). Confusion vraisemblable même pour un humain.
+656,658457932,Chemise,T-shirt,0.764,"Chemise à manches courtes presque blanche, sans col ni boutons visibles : il reste un T-shirt. La guidance éclaircit cette image (pixels saturés : 0 % en w=0, 3 % en w=2, 9 % en w=4) et efface les détails."
+484,1191358253,Manteau,Pull,0.715,"Manteau presque uniformément blanc, sans fermeture visible. La même graine sans guidance (w=0) est aussi blanche : ce n'est pas un effet de la guidance mais un mode « vêtement blanc uni », où rien ne distingue un manteau d'un pull."
 635,1868126215,Chemise,T-shirt,0.680,
-258,309785859,Pull,Manteau,0.679,
+258,309785859,Pull,Manteau,0.679,"Pull avec de larges taches noires, classé Manteau avec une faible confiance (68 %). Avec la même graine en w=4, les taches disparaissent et on obtient un pull propre."
 671,1108278516,Chemise,T-shirt,0.596,
 697,1589419610,Chemise,Pull,0.584,
 680,171429352,Chemise,T-shirt,0.572,
-833,1597598036,Sac,T-shirt,0.558,
+833,1597598036,Sac,T-shirt,0.558,"Sac carré parsemé de taches noires : seul échec hors des hauts. Les taches existent déjà sans guidance (w=0) : c'est un défaut du modèle pour cette graine, pas de la guidance."
 668,80836127,Chemise,T-shirt,0.517,
 636,446364947,Chemise,Manteau,0.503,
-698,1291457765,Chemise,Robe,0.466,
+698,1291457765,Chemise,Robe,0.466,"Chemise à texture rayée et bas évasé : classée Robe, avec une confiance de 47 % seulement. Au niveau 2, les erreurs restantes sont des cas limites (confiance 0,47 à 0,86), contre ≥ 0,9 aux niveaux 0, 1 et 3."
