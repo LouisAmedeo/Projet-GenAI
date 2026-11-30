@@ -18,6 +18,12 @@ avec le **même protocole** : 1 000 images avec des graines figées et un classi
 pip install -r requirements.txt      # CPU suffit
 ```
 
+## Données
+
+`data/FashionMNIST/raw/*.gz` (~31 Mo) est inclus dans le dépôt : Fashion-MNIST, © Zalando SE, licence MIT
+(https://github.com/zalandoresearch/fashion-mnist). torchvision lit ces archives directement : aucun
+téléchargement n'est nécessaire.
+
 ## Tout relancer
 
 ```bash
