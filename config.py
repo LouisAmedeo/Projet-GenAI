@@ -5,10 +5,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 CKPT_DIR = ROOT / "checkpoints"
-OUT_DIR = ROOT / "outputs"
+# Run évalué : par défaut le run principal (GPU). Pour un autre run (ex. runs/cpu_portable), définir GENAI_RUN :
+#   GENAI_RUN=runs/cpu_portable python eval.py   -> lit <run>/outputs, écrit <run>/report et <run>/results.csv
+_RUN = ROOT / os.environ["GENAI_RUN"] if os.environ.get("GENAI_RUN") else None
+OUT_DIR = _RUN / "outputs" if _RUN else ROOT / "outputs"
 PROTOCOL_DIR = ROOT / "protocol"
-REPORT_DIR = ROOT / "report"
-RESULTS_CSV = ROOT / "results.csv"
+REPORT_DIR = _RUN / "report" if _RUN else ROOT / "report"
+RESULTS_CSV = _RUN / "results.csv" if _RUN else ROOT / "results.csv"
 SEEDS_FILE = PROTOCOL_DIR / "seeds.json"
 
 # --- Données (identiques pour tous les niveaux) ---

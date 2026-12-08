@@ -1,0 +1,48 @@
+[15:57:06] Début : 17 étapes, durée estimée 2 h 02, fin prévue vers 18:00
+[15:57:06] [1/17] protocole : estimation < 1 min, fin prévue de l'étape 15:57, fin globale vers 18:00
+[15:57:06] [1/17] protocole : OK en < 1 min (estimé < 1 min)
+[15:57:06] [2/17] juge : estimation 5 min, fin prévue de l'étape 16:02, fin globale vers 17:59
+[16:00:25] [2/17] juge : OK en 3 min (estimé 5 min)
+[16:00:25] [3/17] train_L0_vae : estimation 13 min, fin prévue de l'étape 16:13, fin globale vers 17:58
+[16:09:19] [3/17] train_L0_vae : OK en 9 min (estimé 13 min)
+[16:09:19] [4/17] gen_L0 : estimation < 1 min, fin prévue de l'étape 16:09, fin globale vers 17:54
+[16:09:24] [4/17] gen_L0 : OK en < 1 min (estimé < 1 min)
+[16:09:24] [5/17] train_L1_gan : estimation 31 min, fin prévue de l'étape 16:40, fin globale vers 17:54
+[16:39:30] [5/17] train_L1_gan : OK en 30 min (estimé 31 min)
+[16:39:30] [6/17] gen_L1 : estimation < 1 min, fin prévue de l'étape 16:39, fin globale vers 17:53
+[16:39:37] [6/17] gen_L1 : OK en < 1 min (estimé < 1 min)
+[16:39:37] [7/17] train_L2_ddpm : estimation 31 min, fin prévue de l'étape 17:10, fin globale vers 17:53
+[17:09:45] [7/17] train_L2_ddpm : OK en 30 min (estimé 31 min)
+[17:09:45] [8/17] gen_L2_base_ddim50 : estimation 2 min, fin prévue de l'étape 17:11, fin globale vers 17:52
+[17:10:49] [8/17] gen_L2_base_ddim50 : OK en 1 min (estimé 2 min)
+[17:10:49] [9/17] gen_L2_ddim10 : estimation < 1 min, fin prévue de l'étape 17:11, fin globale vers 17:51
+[17:11:04] [9/17] gen_L2_ddim10 : OK en < 1 min (estimé < 1 min)
+[17:11:04] [10/17] gen_L2_ddim100 : estimation 2 min, fin prévue de l'étape 17:13, fin globale vers 17:51
+[19:01:05] [10/17] gen_L2_ddim100 : OK en 1 h 50 (estimé 2 min)
+[19:01:05] [11/17] gen_L2_ddpm50 : estimation 2 min, fin prévue de l'étape 19:02, fin globale vers 19:39
+[19:03:08] [11/17] gen_L2_ddpm50 : OK en 2 min (estimé 2 min)
+[19:03:08] [12/17] gen_L2_w0 : estimation < 1 min, fin prévue de l'étape 19:03, fin globale vers 19:39
+[19:04:16] [12/17] gen_L2_w0 : OK en 1 min (estimé < 1 min)
+[19:04:16] [13/17] gen_L2_w4 : estimation 2 min, fin prévue de l'étape 19:05, fin globale vers 19:39
+[19:06:13] [13/17] gen_L2_w4 : OK en 2 min (estimé 2 min)
+[19:06:13] [14/17] train_L3_latent : estimation 13 min, fin prévue de l'étape 19:19, fin globale vers 19:40
+[11:24:20] [14/17] train_L3_latent : OK en 16 h 18 (estimé 13 min)
+[11:24:20] [15/17] gen_L3 : estimation < 1 min, fin prévue de l'étape 11:24, fin globale vers 11:45
+[11:24:45] [15/17] gen_L3 : OK en < 1 min (estimé < 1 min)
+[11:24:45] [16/17] gen_L2_ddpm1000 : estimation 18 min, fin prévue de l'étape 11:42, fin globale vers 11:45
+[12:07:21] [16/17] gen_L2_ddpm1000 : OK en 43 min (estimé 18 min)
+[12:07:21] [17/17] eval : estimation 3 min, fin prévue de l'étape 12:10, fin globale vers 12:10
+[12:07:43] [17/17] eval : OK en < 1 min (estimé 3 min)
+[12:07:43] Terminé en 20 h 10. Résultats : report/results_table.md, report/case_by_case.md, results.csv
+[14:04:03] reprise : DDIM 100 puis run_all --from 14 (niveau 3, DDPM 1000, eval)
+[14:06:49] [10b] gen_L2_ddim100 refait : 1000 images -> C:\Users\antoi_cj193we\Desktop\Cours\ECE3\GenAI\Projet\genai-image\outputs\level2_ddim100  (13.89s / 100 images)
+[14:06:52] Début : 4 étapes, durée estimée 34 min, fin prévue vers 14:41
+[14:06:52] [14/17] train_L3_latent : estimation 13 min, fin prévue de l'étape 14:19, fin globale vers 14:41
+[14:29:41] [14/17] train_L3_latent : OK en 23 min (estimé 13 min)
+[14:29:41] [15/17] gen_L3 : estimation < 1 min, fin prévue de l'étape 14:29, fin globale vers 14:50
+[14:29:52] [15/17] gen_L3 : OK en < 1 min (estimé < 1 min)
+[14:29:52] [16/17] gen_L2_ddpm1000 : estimation 18 min, fin prévue de l'étape 14:47, fin globale vers 14:50
+[14:57:31] [16/17] gen_L2_ddpm1000 : OK en 28 min (estimé 18 min)
+[14:57:31] [17/17] eval : estimation 3 min, fin prévue de l'étape 15:00, fin globale vers 15:00
+[14:57:51] [17/17] eval : OK en < 1 min (estimé 3 min)
+[14:57:51] Terminé en 51 min. Résultats : report/results_table.md, report/case_by_case.md, results.csv

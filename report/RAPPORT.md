@@ -28,8 +28,9 @@ avec un protocole identique, et à quel coût ?
   littérature, qui utilise Inception), luminosité, test humain à l'aveugle, coût.
 - **Un seul changement par niveau** : 0 → 1 change la famille de modèle, 1 → 2 aussi, 2 → 3 ne change que l'espace
   (784 pixels → 16 dimensions latentes du VAE de niveau 0 ; même planning de bruit, même DDIM, même guidance).
-- **Matériel** : entraînements sur GPU T4 (Google Colab gratuit), chacun plafonné à 30 min. Génération mesurée aussi
-  sur CPU (Mac M2) pour vérifier que le système est utilisable sans GPU.
+- **Matériel** : entraînements sur GPU T4 (Google Colab gratuit), chacun plafonné à 30 min. Le **même protocole a
+  aussi été exécuté entièrement sur un portable, sans GPU** (30 min par niveau, section 3.5) pour vérifier qu'il est
+  faisable dans le budget du sujet.
 - **Composants écrits sans framework** : perte du VAE (BCE stable + KL), pertes du GAN, planning de bruit, bruitage
   q(x_t | x_0), échantillonneur DDIM généralisé (η = 0 : DDIM, η = 1 : DDPM), guidance sans classifieur, FID.
 
@@ -108,7 +109,7 @@ couper la guidance dégrade 142 images et n'en améliore que 4.
 | Niveau 2 : FID ≤ ½ FID du niveau 0 | rapport 0,86 | **non** |
 | Niveau 3 : génération ≥ 5× plus rapide que le niveau 2 | 7,5× (GPU), 90× (CPU) | oui |
 | Niveau 3 : précision du juge à ± 5 points du niveau 2 | −5,9 points | **non** |
-| Test humain : détection ≤ 65 % au meilleur niveau | *à compléter* | |
+| Test humain : détection ≤ 65 % au meilleur niveau | 48 % (niveau 3), *n = 2, provisoire* | oui |
 
 Le critère FID est manqué **à cause de la guidance** choisie comme variante de base avant les mesures (w = 2) : la
 même diffusion sans guidance donne un rapport de 0,26. Nous gardons la base fixée par le protocole et rapportons
@@ -117,9 +118,42 @@ contre 70,0).
 
 ### 3.4 Test humain à l'aveugle
 
-*À compléter* : 48 images mélangées (6 par niveau, 24 réelles, `outputs/human_test/mix/`), ≥ 10 participants,
-taux de détection par niveau = ½ (images du niveau repérées comme générées + vraies images reconnues), 50 % =
-indiscernable. `python human_test.py score-mix codes.txt`.
+48 images mélangées (6 par niveau + 24 réelles, même ordre pour tous, `outputs/human_test/mix/`). Taux de
+détection d'un niveau = ½ (ses images répondues « Générée » + vraies images répondues « Réelle ») : 50 % =
+indiscernable, et ce taux corrige la tendance des participants à répondre « Générée » par méfiance. Détail et
+chiffres à jour : `report/human_test.md` (`python human_test.py report-mix`).
+
+| Taux de détection | Niveau 0 | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---|---|---|---|
+| Couleurs d'origine, essai préliminaire (4 participants) | 47 % | 56 % | 45 % | 39 % |
+| **Couleurs inversées, test principal (2 participants, provisoire)** | 65 % | 69 % | 56 % | 48 % |
+
+En couleurs d'origine, tous les niveaux sont à ~50 %, VAE flou compris : à 28×28 sur fond noir, l'œil ne distingue
+rien, et le test ne départage pas les niveaux. Nous avons donc gardé les mêmes images en **couleurs inversées**
+(vêtement noir sur fond blanc, même transformation pour les vraies et les générées ; décision datée dans
+`protocol/PROTOCOLE.md`). Le classement attendu semble alors apparaître (à confirmer avec 10 participants) : les
+défauts du VAE (flou) et du GAN (textures) deviennent visibles, la diffusion reste proche du hasard. Dans les deux
+versions, le niveau 3 est un peu plus souvent pris pour du réel que les vraies images : ses images lisses
+ressemblent aux photos de Fashion-MNIST.
+
+### 3.5 Même protocole sur portable, sans GPU (`runs/cpu_portable/`)
+
+Mêmes code, graines et juge ; seul le matériel change : CPU d'un portable (4 threads), 30 min par niveau.
+`GENAI_RUN=runs/cpu_portable python eval.py` recalcule ces chiffres.
+
+| Niveau | Epochs (GPU / portable) | Entraînement portable | Précision juge (GPU / portable) | FID juge (GPU / portable) |
+|---|---|---|---|---|
+| 0 · VAE | 30 / 30 | 9 min | 81,7 / 81,8 % | 81,8 / 87,7 |
+| 1 · GAN | 100 / **20** | 30 min (budget) | 92,2 / 92,1 % | **14,2 / 22,0** |
+| 2 · DDPM, w = 2 | 100 / **15** | 30 min (budget) | 98,7 / 99,3 % | 70,0 / 63,4 |
+| 2 · DDPM, w = 0 | même checkpoint | | 84,9 / 80,0 % | **21,4 / 45,4** |
+| 3 · latente | 300 / 300 | 23 min | 92,8 / 92,3 % | 42,9 / 60,4 |
+
+Le protocole est **faisable sans GPU dans le budget** : tous les niveaux tiennent en 30 min et atteignent la même
+précision du juge. Le GPU apporte **plus d'epochs** (5 à 7× pour le GAN et le DDPM), visible là où la qualité dépend de
+l'entraînement : FID du GAN 22 → 14, du DDPM sans guidance 45 → 21. À w = 2, le portable a même une meilleure FID :
+la guidance pousse d'autant plus fort que le modèle est entraîné. Sur portable, générer 100 images coûte 5,2 s au
+niveau 2 contre 0,18 s au niveau 3 (**29×** plus rapide).
 
 ## 4. Analyse d'erreurs
 
@@ -146,11 +180,16 @@ Sept erreurs commentées par niveau (`report/errors.md`, images dans `outputs/le
   le montre la guidance. La FID et le test humain corrigent en partie ce biais.
 - **FID dans l'espace du juge (128 dimensions)**, calculée sur 1 000 images contre 10 000 réelles : fiable pour
   comparer nos niveaux, pas avec les FID publiées (Inception).
-- **Une seule graine d'entraînement par niveau** : la variance due à l'entraînement n'est pas mesurée ; seuls les
-  intervalles de confiance sur les 1 000 images le sont.
-- **Entraînement sur GPU** (T4, Colab) plutôt que sur portable ; le budget de 30 min n'a été atteint par aucun
-  niveau. Sur CPU, seule la génération a été mesurée : le niveau 2 y coûte 6,7 s pour 100 images, contre 0,07 s au
-  niveau 3.
+- **Une seule graine d'entraînement par niveau** : seuls les intervalles de confiance sur les 1 000 images sont
+  mesurés. Le run portable donne un ordre de grandeur de la variance d'entraînement : à nombre d'epochs **égal**, la
+  FID du VAE passe de 81,8 à 87,7 et celle du niveau 3, qui hérite de ce VAE, de 42,9 à 60,4 (section 3.5). Un écart
+  de FID de cet ordre entre deux niveaux ne doit donc pas être sur-interprété ; les écarts de 1 → 2 et de 0 → 1 sont
+  bien plus grands.
+- **Résultats principaux sur GPU** (T4, Colab), au-delà du budget « 30 min sur portable » du sujet (le GPU n'a même
+  pas épuisé ses 30 min). Le run portable (section 3.5) montre que le protocole tient dans ce budget, avec des
+  modèles moins entraînés.
+- **Test humain peu sensible** : à 28×28, les couleurs d'origine ne permettent aucune distinction ; la version
+  inversée a été choisie après coup (journal du protocole), et 6 images par niveau donnent des taux très incertains.
 - **28×28 en niveaux de gris** : les écarts de qualité visibles ici (texture, netteté) seraient plus marqués en
   couleur et en haute résolution.
 

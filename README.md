@@ -50,6 +50,16 @@ Coût sur portable (« faisable sans GPU »), à partir des checkpoints entraîn
 for L in 0 1 2 3; do DEVICE=cpu python generate.py --level $L --bench 100; done   # -> gen_time_per_100_s_cpu
 ```
 
+### Run complet sur portable, sans GPU (`runs/cpu_portable/`)
+
+Le même protocole a été entièrement exécuté sur le CPU d'un portable (Windows, 4 threads, 30 min par niveau) :
+images, journaux (`logs/`) et `results.csv` sont dans `runs/cpu_portable/`, évalués avec le même juge
+(`checkpoints/judge.pt`). Recalculer ses tableaux (-> `runs/cpu_portable/report/`) :
+
+```bash
+GENAI_RUN=runs/cpu_portable python eval.py
+```
+
 Étape par étape :
 
 ```bash
@@ -90,10 +100,14 @@ Test humain à l'aveugle (≥ 10 personnes), les 4 niveaux dans un seul test de 
 ```bash
 python human_test.py make-mix                 # -> outputs/human_test/mix/quiz.html + planche.png (+ key.csv, à ne pas montrer)
 python human_test.py score-mix codes.txt      # une ligne par participant : le code affiché en fin de quiz
+python human_test.py make-mix-inverse         # -> quiz_inverse.html : mêmes images, couleurs inversées (test principal)
+python human_test.py report-mix               # les deux versions -> report/human_test.md + results.csv
 ```
 
 `quiz.html` s'ouvre dans un navigateur : une image à la fois, « Réelle » / « Générée ». Plusieurs personnes peuvent
 passer à la suite sur le même ordinateur (« Toutes les réponses » donne les codes à copier dans `codes.txt`).
+**Depuis le 08/12/2026, le test principal est `quiz_inverse.html`** (codes dans `codes_inverse.txt`) : en couleurs
+d'origine, le test ne distinguait aucun niveau (voir `protocol/PROTOCOLE.md`).
 Taux de détection d'un niveau = ½ (part de ses images repérées comme générées + part des vraies images reconnues) :
 50 % = indiscernable.
 
@@ -124,6 +138,16 @@ quatre niveaux, mêmes graines), `training_curves.png` (suivi d'entraînement, �
 - pertes du GAN (BCE non saturante, hinge), dans `src/levels/level1_gan.py` ;
 - FID, dans `src/metrics.py` ;
 - planning de bruit (linéaire, cosinus) et échantillonneur DDIM généralisé (eta=0 : DDIM, eta=1 : DDPM), dans `src/diffusion.py`.
+
+## Rapport et vidéo
+
+```bash
+python report/make_pdf.py --figure conditions.png --figure steps_curve.png   # report/RAPPORT.md -> RAPPORT.pdf (4 pages)
+python video/demo.py --classe Bottine --ckpt-dir ../resultats_cpu/checkpoints  # démo en direct : 16 bottines aux 4 niveaux
+python video/make_slides.py                                                   # video/slides.pdf (test humain relu dans results.csv)
+```
+
+Les checkpoints des niveaux ne sont pas versionnés : `demo.py` prend ceux du run portable ou du run Colab (`--ckpt-dir`).
 
 ## Reproductibilité
 

@@ -1,0 +1,5 @@
+epoch 1/4  loss=0.5278  (54s)
+epoch 2/4  loss=0.2999  (96s)
+epoch 3/4  loss=0.2522  (138s)
+epoch 4/4  loss=0.2236  (191s)
+Précision du juge sur les 10 000 vraies images de test : 0.9129

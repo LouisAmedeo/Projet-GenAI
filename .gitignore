@@ -14,3 +14,9 @@ __pycache__/
 logs/
 # Grilles par epoch (~400 images) : gardées sur Drive / dans le zip, pas dans git
 outputs/*/train/epoch_*.png
+runs/*/outputs/*/train/epoch_*.png
+# Run CPU (portable) : ses journaux sont versionnés (temps mesurés, interruptions par la veille)
+!runs/*/logs/
+# Export intermédiaire du rapport (report/make_pdf.py)
+report/RAPPORT.html
+video/slides.html

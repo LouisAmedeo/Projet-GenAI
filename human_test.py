@@ -4,6 +4,11 @@ Test mélangé (recommandé) : 4 niveaux dans un seul test, 6 images générées
 
     python human_test.py make-mix                    # -> outputs/human_test/mix/ : quiz.html, planche.png, key.csv
     python human_test.py score-mix codes.txt         # une ligne par participant : le code affiché en fin de quiz
+    python human_test.py make-mix-inverse            # -> quiz_inverse.html : mêmes images, couleurs inversées
+    python human_test.py report-mix                  # les deux versions -> report/human_test.md + results.csv
+
+Depuis le 08/12/2026, le test principal est la version en couleurs inversées (codes_inverse.txt) : en couleurs
+d'origine, 4 participants étaient à 50 % pour tous les niveaux, test non discriminant (voir protocol/PROTOCOLE.md).
 
 quiz.html : une image à la fois, boutons « Réelle » / « Générée » (touches R / G). À la fin, un code de 48 lettres
 s'affiche. Plusieurs personnes peuvent passer à la suite sur le même ordinateur : les codes s'accumulent et
@@ -215,9 +220,84 @@ def score_mix(files):
         print(f"Attention : {len(codes)} participants, le sujet en demande au moins 10.")
 
 
+INVERSE_EDITS = [   # même quiz, mêmes images et même ordre ; seul l'affichage change (pixel -> 255 - pixel)
+    ("<title>Réelle ou générée ?</title>", "<title>Réelle ou générée ? (couleurs inversées)</title>"),
+    ("image-rendering: pixelated; background: #000;", "image-rendering: pixelated; background: #000; filter: invert(1);"),
+    ('const KEY = "human-test-mix-codes";', 'const KEY = "human-test-mix-inverse-codes";   // réponses séparées du test normal'),
+    ("<h2>Réelle ou générée ?</h2>", "<h2>Réelle ou générée ? <small>(couleurs inversées)</small></h2>"),
+    ("<code>codes.txt</code>", "<code>codes_inverse.txt</code>"),
+]
+VERSIONS = {   # version -> (fichier de codes, métrique dans results.csv)
+    "inverse": ("codes_inverse.txt", "human_detection_rate"),          # test principal depuis le 08/12/2026
+    "normal": ("codes.txt", "human_detection_rate_normal"),            # essai préliminaire (30/11 - 08/12/2026)
+}
+
+
+def make_mix_inverse():
+    """quiz_inverse.html : vêtements noirs sur fond blanc. Mêmes images, même ordre, même clé que quiz.html."""
+    folder = OUT_DIR / "human_test" / "mix"
+    html = (folder / "quiz.html").read_text(encoding="utf-8")
+    for old, new in INVERSE_EDITS:
+        assert html.count(old) == 1, old
+        html = html.replace(old, new)
+    (folder / "quiz_inverse.html").write_text(html, encoding="utf-8")
+    print(f"-> {folder}/quiz_inverse.html (codes à copier dans codes_inverse.txt)")
+
+
+def _read_codes(path, n_key):
+    codes = []
+    for line in open(path, encoding="utf-8"):
+        code = line.split(":")[-1].strip().upper().replace(" ", "")
+        if code:
+            if len(code) != n_key or set(code) - {"R", "G"}:
+                raise SystemExit(f"{path.name} : code invalide ({len(code)} lettres au lieu de {n_key}) : {code}")
+            codes.append(code)
+    return codes
+
+
+def report_mix():
+    """Taux de détection par niveau pour les deux versions -> report/human_test.md + results.csv."""
+    from config import REPORT_DIR
+    folder = OUT_DIR / "human_test" / "mix"
+    with open(folder / "key.csv", encoding="utf-8") as f:
+        key = [r["source"] for r in csv.DictReader(f)]
+    real = [k for k, s in enumerate(key) if s == "real"]
+    tags = sorted({s for s in key if s != "real"})
+    run = results.new_run_id("human")
+    out = ["# Test humain à l'aveugle (« réelle ou générée ? »)", "",
+           f"{len(key)} images mélangées : {len(key) - len(real)} générées "
+           f"({(len(key) - len(real)) // len(tags)} par niveau) + {len(real)} vraies, "
+           "même ordre pour tous. Taux de détection d'un niveau = ½ (part de ses images répondues « Générée » + part "
+           "des vraies images répondues « Réelle ») ; 50 % = indiscernable du réel.", ""]
+    for version, (fname, metric) in VERSIONS.items():
+        path = folder / fname
+        if not path.exists():
+            continue
+        codes = _read_codes(path, len(key))
+        if not codes:
+            continue
+        tnr = sum(c[k] == "R" for c in codes for k in real) / (len(codes) * len(real))
+        title = "Couleurs inversées (test principal)" if version == "inverse" else "Couleurs d'origine (essai préliminaire)"
+        out += [f"## {title} : {len(codes)} participant(s)" + ("" if len(codes) >= 10 else " ⚠ moins de 10"), "",
+                f"Vraies images reconnues comme réelles : {tnr:.0%}", "",
+                "| Niveau | Images repérées comme générées | Taux de détection |", "|---|---|---|"]
+        for tag in tags:
+            gen = [k for k, s in enumerate(key) if s == tag]
+            tpr = sum(c[k] == "G" for c in codes for k in gen) / (len(codes) * len(gen))
+            rate = (tpr + tnr) / 2
+            level, variant = tag.removeprefix("level").split("_", 1)
+            out.append(f"| {level} / {variant} | {tpr:.0%} | {rate:.0%} |")
+            results.log(run, int(level), variant, metric, rate,
+                        notes=f"{version}, n_participants={len(codes)}, tpr={tpr:.3f}, tnr={tnr:.3f}")
+        out.append("")
+    REPORT_DIR.mkdir(exist_ok=True)
+    (REPORT_DIR / "human_test.md").write_text("\n".join(out), encoding="utf-8")
+    print("\n".join(out))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["make", "score", "make-mix", "score-mix"])
+    ap.add_argument("action", choices=["make", "score", "make-mix", "score-mix", "make-mix-inverse", "report-mix"])
     ap.add_argument("--tag", help="ex. level2_base (make / score)")
     ap.add_argument("--n", type=int, default=None, help="make : nombre d'images (20) ; make-mix : images par niveau (6)")
     ap.add_argument("--seed", type=int, default=0)
@@ -229,6 +309,10 @@ def main():
         score(args.tag, args.files)
     elif args.action == "make-mix":
         make_mix(MIX_TAGS, args.n or 6, args.seed)
+    elif args.action == "make-mix-inverse":
+        make_mix_inverse()
+    elif args.action == "report-mix":
+        report_mix()
     else:
         score_mix(args.files)
 

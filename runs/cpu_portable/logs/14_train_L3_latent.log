@@ -1,0 +1,18 @@
+Niveau 3 / base : 60000 images, batch 256, budget 30 min, hp={}
+60000 latents encodés en 7s
+epoch 20  loss=0.1964  pas=4700  juge=0.905  entropie=0.998  div=20.5  (95s)
+epoch 40  loss=0.1935  pas=9400  juge=0.930  entropie=0.998  div=19.5  (196s)
+epoch 60  loss=0.1876  pas=14100  juge=0.940  entropie=0.999  div=19.1  (310s)
+epoch 80  loss=0.1855  pas=18800  juge=0.945  entropie=0.999  div=18.9  (415s)
+epoch 100  loss=0.1854  pas=23500  juge=0.940  entropie=0.999  div=18.3  (501s)
+epoch 120  loss=0.1842  pas=28200  juge=0.940  entropie=0.998  div=18.4  (581s)
+epoch 140  loss=0.1827  pas=32900  juge=0.950  entropie=0.999  div=18.5  (673s)
+epoch 160  loss=0.1819  pas=37600  juge=0.940  entropie=0.998  div=18.6  (752s)
+epoch 180  loss=0.1800  pas=42300  juge=0.960  entropie=0.998  div=18.9  (864s)
+epoch 200  loss=0.1820  pas=47000  juge=0.945  entropie=0.997  div=18.5  (942s)
+epoch 220  loss=0.1800  pas=51700  juge=0.955  entropie=0.998  div=18.7  (1014s)
+epoch 240  loss=0.1793  pas=56400  juge=0.945  entropie=0.998  div=18.8  (1087s)
+epoch 260  loss=0.1812  pas=61100  juge=0.955  entropie=0.999  div=18.8  (1178s)
+epoch 280  loss=0.1779  pas=65800  juge=0.955  entropie=0.998  div=18.6  (1272s)
+epoch 300  loss=0.1797  pas=70500  juge=0.945  entropie=0.997  div=18.7  (1362s)
+Terminé en 1362s -> checkpoints/level3_base.pt

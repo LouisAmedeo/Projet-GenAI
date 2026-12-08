@@ -1,0 +1,10 @@
+idx,seed,classe_demandee,classe_predite,confiance,commentaire
+224,673923728,Pull,Manteau,0.847,
+663,1000324477,Chemise,T-shirt,0.818,
+222,407091937,Pull,Manteau,0.724,
+697,1589419610,Chemise,T-shirt,0.697,
+660,937791661,Chemise,Manteau,0.644,
+643,2023188378,Chemise,Manteau,0.585,
+602,640600017,Chemise,Manteau,0.568,
+642,999335043,Chemise,Manteau,0.499,
+601,1145373985,Chemise,Pull,0.373,

@@ -1,0 +1,27 @@
+C:\Users\antoi_cj193we\Desktop\Cours\ECE3\GenAI\Projet\genai-image\src\metrics.py:16: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  covmean = linalg.sqrtm(s1 @ s2)
+niveau 0 / base : précision juge 0.831, FID juge 103.39
+niveau 1 / base : précision juge 0.918, FID juge 22.94
+niveau 2 / base : précision juge 0.988, FID juge 56.22
+niveau 2 / ddim10 : précision juge 0.991, FID juge 62.85
+niveau 2 / ddim100 : précision juge 0.986, FID juge 54.16
+niveau 2 / ddpm1000 : précision juge 0.990, FID juge 81.37
+niveau 2 / ddpm50 : précision juge 0.988, FID juge 87.53
+niveau 2 / w0 : précision juge 0.804, FID juge 47.06
+niveau 2 / w4 : précision juge 0.994, FID juge 110.53
+niveau 3 / base : précision juge 0.932, FID juge 65.17
+| Niveau | Variante | Précision juge | Couverture | Entropie préd. | Diversité | FID juge | Entraînement (s) | Temps / 100 img (s) |
+|---|---|---|---|---|---|---|---|---|
+| réel | train-1000 | 0.926 | 1.0 | 0.999 | 24.48 | 5.29 | - | - |
+| 0 | base | 0.831 | 1.0 | 0.985 | 19.35 | 103.39 | 531 | 0.01 |
+| 1 | base | 0.918 | 1.0 | 0.998 | 22.31 | 22.94 | 1801 | 0.02 |
+| 2 | base | 0.988 | 1.0 | 1.000 | 19.93 | 56.22 | 1804 | 5.17 |
+| 2 | ddim10 | 0.991 | 1.0 | 1.000 | 18.26 | 62.85 | 1804 | 1.03 |
+| 2 | ddim100 | 0.986 | 1.0 | 1.000 | 20.10 | 54.16 | 1804 | 13.89 |
+| 2 | ddpm1000 | 0.990 | 1.0 | 1.000 | 18.90 | 81.37 | 1804 | 138.71 |
+| 2 | ddpm50 | 0.988 | 1.0 | 1.000 | 18.76 | 87.53 | 1804 | 9.40 |
+| 2 | w0 | 0.804 | 1.0 | 0.998 | 23.98 | 47.06 | 1804 | 5.00 |
+| 2 | w4 | 0.994 | 1.0 | 1.000 | 19.09 | 110.53 | 1804 | 9.35 |
+| 3 | base | 0.932 | 1.0 | 0.996 | 19.10 | 65.17 | 1362 | 0.18 |
+
+-> C:\Users\antoi_cj193we\Desktop\Cours\ECE3\GenAI\Projet\genai-image\report\results_table.md, C:\Users\antoi_cj193we\Desktop\Cours\ECE3\GenAI\Projet\genai-image\report\case_by_case.md

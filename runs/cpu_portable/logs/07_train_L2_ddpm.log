@@ -1,0 +1,18 @@
+Niveau 2 / base : 60000 images, batch 64, budget 30 min, hp={}
+epoch 1  loss=0.0772  pas=938  juge=0.905  entropie=0.997  div=18.2  (132s)
+epoch 2  loss=0.0512  pas=1876  juge=0.945  entropie=0.999  div=18.8  (263s)
+epoch 3  loss=0.0472  pas=2814  juge=0.975  entropie=0.999  div=18.8  (393s)
+epoch 4  loss=0.0453  pas=3752  juge=0.975  entropie=0.999  div=18.6  (494s)
+epoch 5  loss=0.0440  pas=4690  juge=0.985  entropie=0.999  div=18.7  (596s)
+epoch 6  loss=0.0433  pas=5628  juge=0.980  entropie=0.998  div=18.9  (711s)
+epoch 7  loss=0.0433  pas=6566  juge=0.985  entropie=0.999  div=18.9  (850s)
+epoch 8  loss=0.0426  pas=7504  juge=0.985  entropie=0.999  div=18.8  (993s)
+epoch 9  loss=0.0421  pas=8442  juge=0.980  entropie=0.999  div=18.6  (1129s)
+epoch 10  loss=0.0420  pas=9380  juge=0.985  entropie=0.999  div=18.6  (1262s)
+epoch 11  loss=0.0411  pas=10318  juge=0.980  entropie=1.000  div=18.8  (1366s)
+epoch 12  loss=0.0410  pas=11256  juge=0.990  entropie=1.000  div=19.0  (1495s)
+epoch 13  loss=0.0402  pas=12194  juge=0.990  entropie=1.000  div=19.0  (1629s)
+epoch 14  loss=0.0402  pas=13132  juge=0.995  entropie=1.000  div=19.2  (1742s)
+epoch 15  loss=0.0400  pas=13686  juge=0.985  entropie=0.999  div=19.3  (1804s)
+Budget de temps atteint (1800s) : arrêt en cours d'epoch 15.
+Terminé en 1804s -> checkpoints/level2_base.pt

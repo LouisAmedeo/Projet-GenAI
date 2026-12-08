@@ -1,0 +1,4 @@
+idx,seed,classe_demandee,classe_predite,confiance,commentaire
+672,817536694,Chemise,Manteau,0.866,
+689,667422734,Chemise,Pull,0.510,
+731,1128437508,Basket,Sac,0.502,
