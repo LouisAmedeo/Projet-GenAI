@@ -158,9 +158,11 @@ Les checkpoints des niveaux ne sont pas versionnés : `demo.py` prend ceux du ru
 
 ## Usage des assistants IA
 
-À compléter et reporter dans le rapport (outil, pour quoi, à quel endroit) :
+Détail dans la section 6 du rapport. Les décisions (thème, protocole, critères, niveaux, variantes, interprétation)
+sont celles de l'équipe.
 
-| Date | Outil | Usage | Fichiers |
+| Période | Outil | Usage | Fichiers |
 |---|---|---|---|
-| 30/11/2026 | (à compléter par Antoine) | structure du dépôt, niveaux 0 à 3, `run_all.py` | |
-| 30/11/2026 | (à compléter par Louis) | | |
+| 30/11 – 20/12/2026 | Claude (Claude Code) | aide au débogage des modèles, écrits à partir des TP et du cours | `src/levels/`, `src/diffusion.py` |
+| 30/11 – 20/12/2026 | Claude (Claude Code) | code d'exécution et d'évaluation, à partir de nos spécifications | `eval.py`, `run_all.py`, `human_test.py`, `colab.ipynb`, `report/make_pdf.py`, `video/` |
+| 30/11 – 20/12/2026 | Claude (Claude Code) | aide à la rédaction du rapport | `report/RAPPORT.md` |

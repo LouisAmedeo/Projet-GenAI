@@ -25,21 +25,29 @@ BROWSERS = [
 ]
 
 CSS = """
-@page { size: A4; margin: 13mm 14mm 13mm 14mm; }
-body { font-family: "Segoe UI", system-ui, sans-serif; font-size: 8.9pt; line-height: 1.34; color: #1c1c1c; }
-h1 { font-size: 15pt; margin: 0 0 2px; }
-h2 { font-size: 11pt; margin: 9px 0 3px; border-bottom: 1px solid #ccc; padding-bottom: 1px; }
-h3 { font-size: 9.6pt; margin: 7px 0 2px; }
-p, ul, ol { margin: 3px 0; }
-ul, ol { padding-left: 17px; }
-li { margin: 1px 0; }
-blockquote { margin: 3px 0; padding: 2px 8px; border-left: 3px solid #bbb; color: #555; }
-table { border-collapse: collapse; margin: 4px 0; font-size: 8.2pt; }
-th, td { border: 1px solid #c8c8c8; padding: 1.5px 5px; text-align: left; vertical-align: top; }
-th { background: #efefef; }
-code { font-family: Consolas, monospace; font-size: 8pt; background: #f3f3f3; padding: 0 2px; }
+@page { size: A4; margin: 14mm 15mm 14mm 15mm; }
+body { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9.4pt; line-height: 1.4;
+       color: #1f2328; }
+h1 { font-size: 16pt; margin: 0 0 2px; color: #14365a; }
+h1 + p { color: #57606a; margin: 0 0 8px; }
+h2 { font-size: 12pt; margin: 11px 0 4px; color: #14365a; border-bottom: 1.5px solid #14365a; padding-bottom: 2px;
+     break-after: avoid; }
+h3 { font-size: 10.2pt; margin: 10px 0 4px; color: #14365a; break-after: avoid; }
+p { margin: 4px 0 6px; }
+ul, ol { margin: 4px 0 6px; padding-left: 18px; }
+li { margin: 2px 0; }
+blockquote { margin: 4px 0 8px; padding: 6px 10px; background: #edf3f9; border-left: 3px solid #14365a; }
+blockquote p { margin: 0; }
+table { border-collapse: collapse; margin: 5px 0 7px; font-size: 8.7pt; width: 100%; break-inside: avoid; }
+th, td { border-bottom: 1px solid #d0d7de; padding: 2.5px 6px; text-align: left; vertical-align: top; }
+th { background: #14365a; color: #fff; font-weight: 600; }
+tr:nth-child(even) td { background: #f5f7f9; }
+code { font-family: Menlo, Consolas, monospace; font-size: 8.2pt; background: #f0f2f4; padding: 0 3px;
+       border-radius: 2px; }
 img { max-width: 100%; }
-figure { margin: 4px 0; text-align: center; } figcaption { font-size: 8pt; color: #555; }
+figure { margin: 6px 0 8px; text-align: center; break-inside: avoid; }
+figure img { width: 76%; }
+figcaption { font-size: 8.2pt; color: #57606a; margin-top: 2px; }
 """
 
 
@@ -62,14 +70,15 @@ def find_browser():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--figure", action="append", default=[], help="figure de report/ à insérer avant la section 4")
+    ap.add_argument("--figure", action="append", default=[], help="figure de report/ à insérer à son emplacement dans le rapport")
     args = ap.parse_args()
 
     md = (HERE / "RAPPORT.md").read_text(encoding="utf-8")
-    if args.figure:
-        figs = "\n\n".join(f'<figure><img src="{f}"><figcaption>{CAPTIONS.get(f, f)}</figcaption></figure>'
-                           for f in args.figure)
-        md = md.replace("\n## 4.", f"\n{figs}\n\n## 4.", 1)
+    for f in args.figure:
+        fig = f'<figure><img src="{f}"><figcaption>{CAPTIONS.get(f, f)}</figcaption></figure>'
+        tag = f"<!-- figure: {f} -->"     # emplacement prévu dans RAPPORT.md, sinon avant la section 4
+        md = md.replace(tag, fig, 1) if tag in md else md.replace("\n## 4.", f"\n{fig}\n\n## 4.", 1)
+    md = re.sub(r"<!-- figure: \S+ -->\n?", "", md)   # emplacements des figures non demandées
     body = markdown.markdown(md, extensions=["tables"])
     html = f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{body}</body></html>'
     html_path, pdf_path = HERE / "RAPPORT.html", HERE / "RAPPORT.pdf"
