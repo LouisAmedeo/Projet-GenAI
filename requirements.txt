@@ -5,3 +5,5 @@ scipy
 matplotlib
 torchmetrics>=1.4     # KID (optionnel, `python eval.py --kid`)
 torch-fidelity        # requis par torchmetrics pour l'Inception de KID/FID
+python-pptx           # diapositives de la vidéo (video/make_slides.py)
+markdown              # export du rapport en PDF (report/make_pdf.py)
