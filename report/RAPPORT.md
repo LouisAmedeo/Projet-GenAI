@@ -109,7 +109,7 @@ couper la guidance dégrade 142 images et n'en améliore que 4.
 | Niveau 2 : FID ≤ ½ FID du niveau 0 | rapport 0,86 | **non** |
 | Niveau 3 : génération ≥ 5× plus rapide que le niveau 2 | 7,5× (GPU), 90× (CPU) | oui |
 | Niveau 3 : précision du juge à ± 5 points du niveau 2 | −5,9 points | **non** |
-| Test humain : détection ≤ 65 % au meilleur niveau | 48 % (niveau 3), *n = 2, provisoire* | oui |
+| Test humain : détection ≤ 65 % au meilleur niveau | 48 % (niveau 2), 10 participants | oui |
 
 Le critère FID est manqué **à cause de la guidance** choisie comme variante de base avant les mesures (w = 2) : la
 même diffusion sans guidance donne un rapport de 0,26. Nous gardons la base fixée par le protocole et rapportons
@@ -126,15 +126,15 @@ chiffres à jour : `report/human_test.md` (`python human_test.py report-mix`).
 | Taux de détection | Niveau 0 | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
 | Couleurs d'origine, essai préliminaire (4 participants) | 47 % | 56 % | 45 % | 39 % |
-| **Couleurs inversées, test principal (2 participants, provisoire)** | 65 % | 69 % | 56 % | 48 % |
+| **Couleurs inversées, test principal (10 participants)** | 59 % | 62 % | 48 % | 55 % |
 
 En couleurs d'origine, tous les niveaux sont à ~50 %, VAE flou compris : à 28×28 sur fond noir, l'œil ne distingue
 rien, et le test ne départage pas les niveaux. Nous avons donc gardé les mêmes images en **couleurs inversées**
 (vêtement noir sur fond blanc, même transformation pour les vraies et les générées ; décision datée dans
-`protocol/PROTOCOLE.md`). Le classement attendu semble alors apparaître (à confirmer avec 10 participants) : les
-défauts du VAE (flou) et du GAN (textures) deviennent visibles, la diffusion reste proche du hasard. Dans les deux
-versions, le niveau 3 est un peu plus souvent pris pour du réel que les vraies images : ses images lisses
-ressemblent aux photos de Fashion-MNIST.
+`protocol/PROTOCOLE.md`). Le classement suit alors les défauts visibles : les textures du GAN (62 %) et le flou du
+VAE (59 %) sont repérés, le niveau 3 l'est à peine (55 %) et la diffusion guidée est indiscernable du réel (48 %).
+Avec 60 réponses par niveau, seul l'écart entre le niveau 2 et les niveaux 0 et 1 dépasse nettement le bruit
+(images repérées comme générées : 33 % contre 57 et 62 %) ; les écarts entre 0, 1 et 3 restent dans l'incertitude.
 
 ### 3.5 Même protocole sur portable, sans GPU (`runs/cpu_portable/`)
 
